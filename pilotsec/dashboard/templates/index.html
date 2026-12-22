@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf }}">
+  <link rel="icon" href="data:,">
+  <title>PilotSec — Tableau de bord</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='chart.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header>
+    <h1><span class="logo">◆</span> PilotSec</h1>
+    <span id="mode" class="mode mode-{{ mode }}">Mode {{ mode | upper }}</span>
+    <span id="status" class="muted"></span>
+    <nav class="report-links" aria-label="Rapport PDF">
+      <span class="muted">Rapport PDF :</span>
+      <a href="{{ url_for('report', days=1) }}">24 h</a>
+      <a href="{{ url_for('report', days=7) }}">7 jours</a>
+      <a href="{{ url_for('report', days=30) }}">30 jours</a>
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="secondary" type="submit">Déconnexion</button>
+    </form>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card"><div class="label">Alertes</div><div class="value" id="stat-total">–</div></div>
+      <div class="card sev-critique"><div class="label">Critiques</div><div class="value" id="stat-critique">–</div></div>
+      <div class="card sev-haute"><div class="label">Hautes</div><div class="value" id="stat-haute">–</div></div>
+      <div class="card"><div class="label">IP bloquées</div><div class="value" id="stat-blocks">–</div></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel wide">
+        <h2>Attaques par heure <span class="muted">— dernières 24 h, par famille</span></h2>
+        <div class="chart-box tall"><canvas id="chart-hourly" role="img"
+             aria-label="Nombre d'alertes par heure sur 24 heures, empilées par famille d'attaque"></canvas></div>
+      </section>
+
+      <section class="panel">
+        <h2>Score de risque <span class="muted">— 30 : 10 min · 60 : 1 h · 100 : définitif</span></h2>
+        <table>
+          <thead><tr><th>IP</th><th>Score</th><th>Réponse prévue</th><th></th></tr></thead>
+          <tbody id="risk"></tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Alertes par type <span class="muted">— dernières 24 h</span></h2>
+        <div class="chart-box"><canvas id="chart-types" role="img"
+             aria-label="Nombre d'alertes par type d'attaque sur 24 heures"></canvas></div>
+      </section>
+
+      <section class="panel wide explain" id="explain-panel" hidden>
+        <h2>Explication de l'IA <span class="muted" id="explain-meta"></span></h2>
+        <p class="muted" id="explain-alert"></p>
+        <div id="explain-text" class="explain-text"></div>
+        <button class="secondary small" id="explain-close" type="button">Fermer</button>
+      </section>
+
+      <section class="panel wide">
+        <h2>Dernières alertes</h2>
+        <table>
+          <thead><tr><th>Heure</th><th>Gravité</th><th>IP source</th><th>Attaque</th><th>Description</th><th></th></tr></thead>
+          <tbody id="alerts"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="panel wide">
+        <h2>IP bloquées</h2>
+        {% if mode == 'ips' %}
+        <form id="block-form" class="inline-form">
+          <input name="ip" placeholder="Adresse IP" required>
+          <select name="minutes">
+            <option value="10">10 min</option>
+            <option value="60" selected>1 heure</option>
+            <option value="1440">24 heures</option>
+            <option value="0">Définitif</option>
+          </select>
+          <button type="submit">Bloquer</button>
+        </form>
+        <p id="block-error" class="error" hidden></p>
+        {% else %}
+        <p class="muted">Mode IDS : détection seule, aucun blocage.</p>
+        {% endif %}
+        <table>
+          <thead><tr><th>IP</th><th>Raison</th><th>Expire</th><th></th></tr></thead>
+          <tbody id="blocks"></tbody>
+        </table>
+      </section>
+
+    </div>
+  </main>
+</body>
+</html>

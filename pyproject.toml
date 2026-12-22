@@ -1,0 +1,13 @@
+[project]
+name = "pilotsec"
+version = "0.1.0"
+description = "Mini IDS/IPS en Python"
+requires-python = ">=3.10"
+dependencies = ["scapy>=2.5", "flask>=3.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

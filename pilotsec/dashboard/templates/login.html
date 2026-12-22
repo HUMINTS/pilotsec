@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>PilotSec — Connexion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <form class="login-box" method="post" action="{{ url_for('login') }}">
+    <h1><span class="logo">◆</span> PilotSec</h1>
+    <p class="muted">Tableau de bord IDS/IPS</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <label for="password">Mot de passe administrateur</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+    <button type="submit">Se connecter</button>
+  </form>
+</body>
+</html>
